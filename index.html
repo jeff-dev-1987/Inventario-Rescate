@@ -172,6 +172,7 @@
                                         <option value="Almacen BLANCO - Area Satelital">Almacen BLANCO - Area Satelital</option>
                                         <option value="Almacen ROJO - Area Satelital">Almacen ROJO - Area Satelital</option>
                                         <option value="Almacen BLANCO - AK11">Almacen BLANCO - AK11</option>
+                                        <option value="Almacen ROJO - Relaves">Almacen ROJO - Relaves</option>
                                     </select>
                                 </div>
                                 <div class="flex gap-3 pt-5 mt-2 border-t border-gray-200">
@@ -179,6 +180,39 @@
                                     <button type="button" onclick="closeArticleModal()" class="flex-1 bg-gray-300 text-gray-800 rounded-lg font-bold text-sm hover:bg-gray-400 transition-colors shadow-sm">Cancelar</button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NUEVO: Modal de Gestión de Ubicaciones (Solo Admin) -->
+                <div id="locationModal" class="fixed inset-0 bg-black bg-opacity-60 z-[110] items-center justify-center p-4 fade-in" style="display: none;">
+                    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl flex flex-col max-h-[90vh]">
+                        <div class="p-5 border-b border-gray-200 bg-[#003366] flex justify-between items-center text-white rounded-t-xl">
+                            <h2 class="text-xl font-bold flex items-center gap-2" id="locationModalTitle">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Gestionar Ubicaciones
+                            </h2>
+                            <button type="button" onclick="closeLocationModal()" class="text-gray-300 hover:text-white transition-colors focus:outline-none">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto flex-1 bg-slate-50 space-y-5">
+                            <form id="locationForm" class="space-y-4 bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                                <input type="hidden" id="locationEditId">
+                                <input type="hidden" id="locationOldName">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1" id="locationFormLabel">NUEVA UBICACIÓN *</label>
+                                    <input type="text" id="locationNameInput" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-[#0099cc] focus:ring-1 focus:ring-[#0099cc] outline-none text-sm shadow-sm" placeholder="Ej: Almacen ROJO - Relaves" required>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="submit" id="btnSaveLocation" class="flex-1 bg-[#0099cc] hover:bg-[#007799] text-white py-2.5 px-4 rounded-lg font-bold text-sm transition-colors shadow-sm">Guardar Ubicación</button>
+                                    <button type="button" id="btnCancelLocationEdit" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2.5 px-4 rounded-lg font-bold text-sm transition-colors shadow-sm" style="display: none;">Cancelar</button>
+                                </div>
+                            </form>
+                            <div>
+                                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Ubicaciones Registradas</h3>
+                                <div id="locationsModalList" class="space-y-2"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -335,6 +369,7 @@
                                         <option value="Almacen BLANCO - Area Satelital">Almacen BLANCO - Area Satelital</option>
                                         <option value="Almacen ROJO - Area Satelital">Almacen ROJO - Area Satelital</option>
                                         <option value="Almacen BLANCO - AK11">Almacen BLANCO - AK11</option>
+                                        <option value="Almacen ROJO - Relaves">Almacen ROJO - Relaves</option>
                                     </select>
                                 </div>
                             </div>
@@ -353,15 +388,21 @@
                         </div>
 
                         <div class="w-full bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-[75vh]">
-                            <div class="p-4 sm:p-5 border-b border-gray-200 bg-slate-50 flex justify-between items-center flex-shrink-0">
+                            <div class="p-4 sm:p-5 border-b border-gray-200 bg-slate-50 flex justify-between items-center flex-shrink-0 gap-2">
                                 <h3 class="text-xl font-bold text-[#003366] flex items-center gap-2">
                                     <svg class="w-5 h-5 text-[#0099cc]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                                     Catálogo (A-Z)
                                 </h3>
-                                <button id="btnNewArticleModal" onclick="openArticleModal()" class="admin-editor-only bg-[#0099cc] hover:bg-[#007799] text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm flex items-center gap-2" style="display: none;">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> 
-                                    NUEVO EQUIPO
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button id="btnManageLocationsModal" onclick="openLocationModal()" class="admin-only bg-[#003366] hover:bg-[#002244] text-white px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-colors shadow-sm flex items-center gap-1.5" style="display: none;">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                        UBICACIONES
+                                    </button>
+                                    <button id="btnNewArticleModal" onclick="openArticleModal()" class="admin-editor-only bg-[#0099cc] hover:bg-[#007799] text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm flex items-center gap-2" style="display: none;">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> 
+                                        NUEVO EQUIPO
+                                    </button>
+                                </div>
                             </div>
                             <div class="p-4 bg-slate-50 flex-1 overflow-y-auto">
                                 <div id="catalogList" class="flex flex-col gap-3 pr-1"></div>
@@ -455,9 +496,19 @@
         // App Secundaria para registrar usuarios (SÓLO ADMIN)
         const secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
 
+        const DEFAULT_LOCATIONS = [
+            { id: 'loc_blanco_satelital', name: 'Almacen BLANCO - Area Satelital' },
+            { id: 'loc_rojo_satelital', name: 'Almacen ROJO - Area Satelital' },
+            { id: 'loc_blanco_ak11', name: 'Almacen BLANCO - AK11' },
+            { id: 'loc_rojo_relaves', name: 'Almacen ROJO - Relaves' }
+        ];
+
         let currentUser = null;
         let currentUserRole = 'lector'; 
         let articles = [], movements = [], usersData = [];
+        let locationsData = [...DEFAULT_LOCATIONS];
+        let defaultLocationsSeeded = false;
+        let unsubscribeLocations = null;
         let currentFilteredArticles = []; 
         let showOnlyCritical = false; 
 
@@ -529,6 +580,10 @@
             safeAddListener('searchCatalog', 'keyup', updateCatalogList);
             safeAddListener('filterTypeCatalog', 'change', updateCatalogList);
             safeAddListener('filterLocationCatalog', 'change', updateCatalogList); 
+
+            // Listeners Ubicaciones (Admin)
+            safeAddListener('locationForm', 'submit', handleLocationSubmit);
+            safeAddListener('btnCancelLocationEdit', 'click', resetLocationForm);
 
             safeAddListener('userAdminForm', 'submit', handleUserAdmin);
             safeAddListener('cancelUserEdit', 'click', resetUserForm);
@@ -611,25 +666,29 @@
             const adminOnlyElements = document.querySelectorAll('.admin-only');
             const sectionMassCatalog = document.getElementById('sectionMassCatalog');
             const btnNewArticleModal = document.getElementById('btnNewArticleModal');
+            const btnManageLocationsModal = document.getElementById('btnManageLocationsModal');
 
             if (userData.rol === 'admin') {
                 adminEditorElements.forEach(el => el.style.display = '');
                 adminOnlyElements.forEach(el => el.style.display = '');
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'flex';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'flex';
+                if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'flex';
             } else if (userData.rol === 'editor') {
                 adminEditorElements.forEach(el => el.style.display = '');
                 adminOnlyElements.forEach(el => el.style.display = 'none'); 
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'none';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'flex';
+                if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'none';
             } else {
                 adminEditorElements.forEach(el => el.style.display = 'none');
                 adminOnlyElements.forEach(el => el.style.display = 'none');
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'none';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'none';
+                if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'none';
             }
             
-            trackOnlineStatus(); loadArticles(); loadMovements(); 
+            trackOnlineStatus(); loadLocations(); loadArticles(); loadMovements(); 
             if (userData.rol === 'admin') loadUsersList();
             
             window.switchTab('dashboard');
@@ -848,6 +907,7 @@
 
         // --- 7. CATÁLOGO MODAL Y VISTA ---
         window.openArticleModal = function() {
+            populateLocationSelects();
             document.getElementById('catalogForm').reset(); document.getElementById('articleId').value = '';
             document.getElementById('catalogFormTitle').innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> Agregar Nuevo Equipo';
             document.getElementById('articleModal').style.display = 'flex';
@@ -855,6 +915,176 @@
 
         window.closeArticleModal = function() {
             document.getElementById('articleModal').style.display = 'none'; document.getElementById('catalogForm').reset();
+        }
+
+        // --- 7B. GESTIÓN DE UBICACIONES (SÓLO ADMIN) ---
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function loadLocations() {
+            if (unsubscribeLocations) unsubscribeLocations();
+            unsubscribeLocations = db.collection('locations').orderBy('name', 'asc').onSnapshot(async snapshot => {
+                if (snapshot.empty) {
+                    locationsData = [...DEFAULT_LOCATIONS];
+                    populateLocationSelects();
+                    renderLocationsModalList();
+                    if (currentUserRole === 'admin' && !defaultLocationsSeeded) {
+                        defaultLocationsSeeded = true;
+                        try {
+                            const batch = db.batch();
+                            DEFAULT_LOCATIONS.forEach(loc => {
+                                batch.set(db.collection('locations').doc(loc.id), {
+                                    name: loc.name,
+                                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                                });
+                            });
+                            await batch.commit();
+                        } catch (err) { console.error("Error inicializando ubicaciones:", err); }
+                    }
+                    return;
+                }
+                locationsData = [];
+                snapshot.forEach(doc => locationsData.push({ id: doc.id, ...doc.data() }));
+                populateLocationSelects();
+                renderLocationsModalList();
+            }, err => {
+                console.error("Error cargando ubicaciones:", err);
+                locationsData = [...DEFAULT_LOCATIONS];
+                populateLocationSelects();
+                renderLocationsModalList();
+            });
+        }
+
+        function populateLocationSelects() {
+            const filterSelect = document.getElementById('filterLocationCatalog');
+            const articleSelect = document.getElementById('articleLocation');
+            const sorted = [...locationsData].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+            if (filterSelect) {
+                const prevFilter = filterSelect.value || 'all';
+                filterSelect.innerHTML = '<option value="all">Todas las Ubicaciones</option>' +
+                    sorted.map(l => `<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)}</option>`).join('');
+                filterSelect.value = (prevFilter === 'all' || sorted.some(l => l.name === prevFilter)) ? prevFilter : 'all';
+            }
+
+            if (articleSelect) {
+                const prevArticle = articleSelect.value || '';
+                articleSelect.innerHTML = '<option value="">Seleccione ubicación...</option>' +
+                    sorted.map(l => `<option value="${escapeHtml(l.name)}">${escapeHtml(l.name)}</option>`).join('');
+                if (prevArticle && sorted.some(l => l.name === prevArticle)) {
+                    articleSelect.value = prevArticle;
+                }
+            }
+        }
+
+        window.openLocationModal = function() {
+            if (currentUserRole !== 'admin') return;
+            resetLocationForm();
+            renderLocationsModalList();
+            document.getElementById('locationModal').style.display = 'flex';
+        }
+
+        window.closeLocationModal = function() {
+            document.getElementById('locationModal').style.display = 'none';
+            resetLocationForm();
+        }
+
+        function renderLocationsModalList() {
+            const container = document.getElementById('locationsModalList');
+            if (!container) return;
+            const sorted = [...locationsData].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+            container.innerHTML = sorted.map(l => `
+                <div class="flex items-center justify-between gap-2 bg-white px-4 py-2.5 rounded-lg border border-gray-200 shadow-sm">
+                    <span class="text-sm font-semibold text-gray-800 truncate" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
+                    <button type="button" onclick="window.editLocation('${l.id}')" class="px-2.5 py-1 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#003366] text-xs font-bold rounded shadow-sm transition-colors uppercase flex-shrink-0">Editar</button>
+                </div>
+            `).join('') || '<div class="text-center text-gray-500 text-sm py-4">No hay ubicaciones registradas.</div>';
+        }
+
+        window.editLocation = function(id) {
+            if (currentUserRole !== 'admin') return;
+            const loc = locationsData.find(l => l.id === id);
+            if (!loc) return;
+            document.getElementById('locationEditId').value = loc.id;
+            document.getElementById('locationOldName').value = loc.name;
+            document.getElementById('locationNameInput').value = loc.name;
+            document.getElementById('locationFormLabel').textContent = 'EDITAR UBICACIÓN *';
+            document.getElementById('btnSaveLocation').textContent = 'Actualizar Ubicación';
+            document.getElementById('btnCancelLocationEdit').style.display = 'block';
+            document.getElementById('locationNameInput').focus();
+        }
+
+        function resetLocationForm() {
+            const form = document.getElementById('locationForm');
+            if (form) form.reset();
+            const editId = document.getElementById('locationEditId');
+            const oldName = document.getElementById('locationOldName');
+            const label = document.getElementById('locationFormLabel');
+            const btnSave = document.getElementById('btnSaveLocation');
+            const btnCancel = document.getElementById('btnCancelLocationEdit');
+            if (editId) editId.value = '';
+            if (oldName) oldName.value = '';
+            if (label) label.textContent = 'NUEVA UBICACIÓN *';
+            if (btnSave) btnSave.textContent = 'Guardar Ubicación';
+            if (btnCancel) btnCancel.style.display = 'none';
+        }
+
+        async function handleLocationSubmit(e) {
+            if (e) e.preventDefault();
+            if (currentUserRole !== 'admin') return alert('Solo los administradores pueden gestionar ubicaciones.');
+
+            const id = document.getElementById('locationEditId').value;
+            const oldName = document.getElementById('locationOldName').value;
+            const name = document.getElementById('locationNameInput').value.trim();
+            const btn = document.getElementById('btnSaveLocation');
+
+            if (!name) return;
+
+            const duplicate = locationsData.find(l => String(l.name || '').toLowerCase() === name.toLowerCase() && l.id !== id);
+            if (duplicate) return alert('⚠️ Ya existe una ubicación con ese nombre.');
+
+            btn.textContent = 'Guardando...';
+            btn.disabled = true;
+
+            try {
+                if (id) {
+                    if (oldName === name) { resetLocationForm(); return; }
+                    await db.collection('locations').doc(id).set({ name: name }, { merge: true });
+
+                    if (oldName) {
+                        const affectedSnap = await db.collection('articles').where('location', '==', oldName).get();
+                        if (!affectedSnap.empty) {
+                            const docs = affectedSnap.docs;
+                            for (let i = 0; i < docs.length; i += 450) {
+                                const batch = db.batch();
+                                docs.slice(i, i + 450).forEach(doc => batch.update(doc.ref, { location: name }));
+                                await batch.commit();
+                            }
+                        }
+                        const filterSelect = document.getElementById('filterLocationCatalog');
+                        if (filterSelect && filterSelect.value === oldName) {
+                            populateLocationSelects();
+                            filterSelect.value = name;
+                            updateCatalogList();
+                        }
+                    }
+                    alert('Ubicación actualizada con éxito.');
+                } else {
+                    await db.collection('locations').add({
+                        name: name,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    alert('Ubicación creada con éxito.');
+                }
+                resetLocationForm();
+            } catch (error) {
+                console.error(error);
+                alert('Error al guardar la ubicación. Verifica los permisos de la colección "locations" en Firebase.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = document.getElementById('locationEditId').value ? 'Actualizar Ubicación' : 'Guardar Ubicación';
+            }
         }
 
         window.toggleCriticalFilter = function() {
@@ -878,7 +1108,6 @@
                 const location = document.getElementById('articleLocation').value;
                 const id = document.getElementById('articleId').value;
                 
-                // MODIFICADO: Ahora valida también la ubicación
                 const exists = articles.find(a => 
                     String(a.name||'').toLowerCase() === name.toLowerCase() && 
                     String(a.model||'').toLowerCase() === model.toLowerCase() && 
@@ -962,12 +1191,20 @@
 
         window.editArticle = function(id) {
             const a = articles.find(x => x.id === id); if(!a) return;
+            populateLocationSelects();
             document.getElementById('articleId').value = id; document.getElementById('articleName').value = a.name; 
             document.getElementById('itemType').value = a.itemType || ''; document.getElementById('brand').value = a.brand; 
             document.getElementById('model').value = a.model; document.getElementById('partNumber').value = a.partNumber || ''; 
             document.getElementById('sapNumber').value = a.sapNumber; document.getElementById('initialStock').value = a.stock; 
             document.getElementById('minStock').value = a.minStock; document.getElementById('catalogObs').value = a.observations || '';
-            document.getElementById('articleLocation').value = a.location || '';
+            const locSelect = document.getElementById('articleLocation');
+            if (a.location && ![...locSelect.options].some(o => o.value === a.location)) {
+                const opt = document.createElement('option');
+                opt.value = a.location;
+                opt.textContent = a.location;
+                locSelect.appendChild(opt);
+            }
+            locSelect.value = a.location || '';
             document.getElementById('catalogFormTitle').innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg> Editar Equipo';
             document.getElementById('articleModal').style.display = 'flex';
         }
@@ -1017,10 +1254,9 @@
                     let success = 0; let omitted = 0;
                     for(let row of json) { 
                         const name = (row['EQUIPO / ACCESORIO / HERRAMIENTA']||'').toString().trim(); const model = (row['MODELO']||'').toString().trim();
-                        const location = (row['UBICACIÓN']||'').toString().trim(); // MODIFICADO: Lee ubicación
+                        const location = (row['UBICACIÓN']||'').toString().trim();
                         if(!name) continue;
 
-                        // MODIFICADO: Validación masiva también incluye ubicación
                         if(articles.find(a => 
                             String(a.name||'').toLowerCase() === name.toLowerCase() && 
                             String(a.model||'').toLowerCase() === model.toLowerCase() && 
