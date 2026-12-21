@@ -79,14 +79,11 @@
             </div>
 
             <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-                <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all bg-[#0099cc] text-white shadow-md" data-tab="dashboard" onclick="switchTab('dashboard')">
+                <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all bg-[#0099cc] text-white shadow-md" data-tab="catalog" onclick="switchTab('catalog')">
+                    <span class="text-lg">📦</span> Catálogo / Stock
+                </button>
+                <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all text-gray-400 hover:bg-[#003366] hover:text-white" data-tab="dashboard" onclick="switchTab('dashboard')">
                     <span class="text-lg">📊</span> Resumen / Historial
-                </button>
-                <button id="navMovements" class="tab-btn admin-editor-only w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all text-gray-400 hover:bg-[#003366] hover:text-white" data-tab="movements" onclick="switchTab('movements')" style="display: none;">
-                    <span class="text-lg">🔄</span> Ingresos / Salidas
-                </button>
-                <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all text-gray-400 hover:bg-[#003366] hover:text-white" data-tab="catalog" onclick="switchTab('catalog')">
-                    <span class="text-lg">📦</span> Catálogo y Excel
                 </button>
                 <button id="navUsers" class="tab-btn admin-only w-full flex items-center gap-3 px-4 py-3 rounded-lg font-bold text-sm transition-all text-gray-400 hover:bg-[#003366] hover:text-white" data-tab="users" onclick="switchTab('users')" style="display: none;">
                     <span class="text-lg">👥</span> Adm. Usuarios
@@ -184,7 +181,86 @@
                     </div>
                 </div>
 
-                <!-- NUEVO: Modal de Gestión de Ubicaciones (Solo Admin) -->
+                <!-- Modal de Ingresos / Salidas -->
+                <div id="movementModal" class="fixed inset-0 bg-black bg-opacity-60 z-[110] items-center justify-center p-4 fade-in" style="display: none;">
+                    <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl flex flex-col max-h-[95vh]">
+                        <div class="p-5 border-b border-gray-200 bg-[#003366] flex justify-between items-center text-white rounded-t-xl">
+                            <h2 class="text-xl font-bold flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                Ingresos / Salidas
+                            </h2>
+                            <button type="button" onclick="closeMovementModal()" class="text-gray-300 hover:text-white transition-colors focus:outline-none">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto flex-1 bg-slate-50 space-y-6">
+                            <div id="sectionMassMovement" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 admin-only" style="display: none;">
+                                <h2 class="text-lg font-bold text-[#003366] mb-4 border-b pb-2">📊 Carga Masiva de Movimientos (Excel)</h2>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <button onclick="downloadMovementTemplate()" class="bg-slate-600 hover:bg-slate-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬇️ Descargar Plantilla</button>
+                                    <div class="w-full relative">
+                                        <input type="file" id="excelUploadIngreso" accept=".xlsx, .xls" class="hidden">
+                                        <button onclick="document.getElementById('excelUploadIngreso').click()" class="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬆️ Subir Excel INGRESOS (+)</button>
+                                    </div>
+                                    <div class="w-full relative">
+                                        <input type="file" id="excelUploadSalida" accept=".xlsx, .xls" class="hidden">
+                                        <button onclick="document.getElementById('excelUploadSalida').click()" class="bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬆️ Subir Excel SALIDAS (-)</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 md:p-8">
+                                <h2 class="text-2xl font-bold text-[#003366] mb-6 border-b pb-4">Registrar Movimiento Manual</h2>
+                                <form id="movementForm" class="space-y-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">TIPO DE OPERACIÓN *</label>
+                                            <select id="movementType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 font-semibold outline-none transition-all" required>
+                                                <option value="">Seleccione el tipo...</option>
+                                                <option value="ingreso">🟢 INGRESO (Sumar al almacén)</option>
+                                                <option value="salida">🔴 SALIDA (Asignar a terreno/persona)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">CANTIDAD *</label>
+                                            <input type="number" id="quantity" min="1" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] font-semibold outline-none transition-all" placeholder="Ej: 5" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">NOMBRE DEL EQUIPO *</label>
+                                            <select id="movementNameSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 disabled:bg-gray-100 font-semibold outline-none transition-all" disabled required></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">MODELO ESPECÍFICO *</label>
+                                            <select id="movementModelSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 disabled:bg-gray-100 font-semibold outline-none transition-all" disabled required></select>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">RESPONSABLE DE ENTREGA *</label>
+                                            <input type="text" id="respDelivery" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="¿Quién entrega?" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-bold text-gray-700 mb-2">RESPONSABLE DE RECEPCIÓN *</label>
+                                            <input type="text" id="respReception" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="¿Quién recibe?" required>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2">OBSERVACIONES / COMENTARIOS</label>
+                                        <textarea id="observations" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="Opcional..."></textarea>
+                                    </div>
+                                    <button type="submit" id="btnSaveMovement" class="w-full bg-[#003366] hover:bg-[#002244] text-white py-4 px-4 rounded-lg font-bold text-lg uppercase tracking-wide shadow-md disabled:opacity-50 transition-colors" disabled>Guardar Registro Manual</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal de Gestión de Ubicaciones (Solo Admin) -->
                 <div id="locationModal" class="fixed inset-0 bg-black bg-opacity-60 z-[110] items-center justify-center p-4 fade-in" style="display: none;">
                     <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl flex flex-col max-h-[90vh]">
                         <div class="p-5 border-b border-gray-200 bg-[#003366] flex justify-between items-center text-white rounded-t-xl">
@@ -219,7 +295,7 @@
 
                 <div class="max-w-7xl mx-auto">
                     
-                    <div id="dashboard" class="tab-content fade-in" style="display: block;">
+                    <div id="dashboard" class="tab-content fade-in" style="display: none;">
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                             <div class="bg-white rounded-lg p-6 shadow-sm border-l-4 border-[#003366]">
                                 <p class="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Equipos</p>
@@ -275,73 +351,7 @@
                         </div>
                     </div>
 
-                    <div id="movements" class="tab-content fade-in" style="display: none;">
-                        
-                        <div id="sectionMassMovement" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8 max-w-4xl mx-auto admin-only" style="display: none;">
-                            <h2 class="text-lg font-bold text-[#003366] mb-4 border-b pb-2">📊 Carga Masiva de Movimientos (Excel)</h2>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <button onclick="downloadMovementTemplate()" class="bg-slate-600 hover:bg-slate-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬇️ Descargar Plantilla</button>
-                                <div class="w-full relative">
-                                    <input type="file" id="excelUploadIngreso" accept=".xlsx, .xls" class="hidden">
-                                    <button onclick="document.getElementById('excelUploadIngreso').click()" class="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬆️ Subir Excel INGRESOS (+)</button>
-                                </div>
-                                <div class="w-full relative">
-                                    <input type="file" id="excelUploadSalida" accept=".xlsx, .xls" class="hidden">
-                                    <button onclick="document.getElementById('excelUploadSalida').click()" class="bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-bold text-sm transition-colors w-full shadow-sm">⬆️ Subir Excel SALIDAS (-)</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 md:p-8 max-w-4xl mx-auto">
-                            <h2 class="text-2xl font-bold text-[#003366] mb-6 border-b pb-4">Registrar Movimiento Manual</h2>
-                            <form id="movementForm" class="space-y-6">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">TIPO DE OPERACIÓN *</label>
-                                        <select id="movementType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 font-semibold outline-none transition-all" required>
-                                            <option value="">Seleccione el tipo...</option>
-                                            <option value="ingreso">🟢 INGRESO (Sumar al almacén)</option>
-                                            <option value="salida">🔴 SALIDA (Asignar a terreno/persona)</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">CANTIDAD *</label>
-                                        <input type="number" id="quantity" min="1" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] font-semibold outline-none transition-all" placeholder="Ej: 5" required>
-                                    </div>
-                                </div>
-                                
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">NOMBRE DEL EQUIPO *</label>
-                                        <select id="movementNameSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 disabled:bg-gray-100 font-semibold outline-none transition-all" disabled required></select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">MODELO ESPECÍFICO *</label>
-                                        <select id="movementModelSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] bg-slate-50 disabled:bg-gray-100 font-semibold outline-none transition-all" disabled required></select>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">RESPONSABLE DE ENTREGA *</label>
-                                        <input type="text" id="respDelivery" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="¿Quién entrega?" required>
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-2">RESPONSABLE DE RECEPCIÓN *</label>
-                                        <input type="text" id="respReception" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="¿Quién recibe?" required>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">OBSERVACIONES / COMENTARIOS</label>
-                                    <textarea id="observations" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition-all" placeholder="Opcional..."></textarea>
-                                </div>
-                                <button type="submit" id="btnSaveMovement" class="w-full bg-[#003366] hover:bg-[#002244] text-white py-4 px-4 rounded-lg font-bold text-lg uppercase tracking-wide shadow-md disabled:opacity-50 transition-colors" disabled>Guardar Registro Manual</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div id="catalog" class="tab-content fade-in" style="display: none;">
+                    <div id="catalog" class="tab-content fade-in" style="display: block;">
                         
                         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 flex flex-col xl:flex-row gap-4 justify-between items-center xl:items-end w-full">
                             <div class="w-full xl:w-7/12 flex flex-col sm:flex-row gap-3">
@@ -388,17 +398,21 @@
                         </div>
 
                         <div class="w-full bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-[75vh]">
-                            <div class="p-4 sm:p-5 border-b border-gray-200 bg-slate-50 flex justify-between items-center flex-shrink-0 gap-2">
+                            <div class="p-4 sm:p-5 border-b border-gray-200 bg-slate-50 flex flex-wrap justify-between items-center flex-shrink-0 gap-2">
                                 <h3 class="text-xl font-bold text-[#003366] flex items-center gap-2">
                                     <svg class="w-5 h-5 text-[#0099cc]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                                     Catálogo (A-Z)
                                 </h3>
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <button id="btnManageLocationsModal" onclick="openLocationModal()" class="admin-only bg-[#003366] hover:bg-[#002244] text-white px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-colors shadow-sm flex items-center gap-1.5" style="display: none;">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                         UBICACIONES
                                     </button>
-                                    <button id="btnNewArticleModal" onclick="openArticleModal()" class="admin-editor-only bg-[#0099cc] hover:bg-[#007799] text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm flex items-center gap-2" style="display: none;">
+                                    <button id="btnMovementsModal" onclick="openMovementModal()" class="admin-editor-only bg-[#0099cc] hover:bg-[#007799] text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm flex items-center gap-2" style="display: none;">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                        INGRESO / SALIDA
+                                    </button>
+                                    <button id="btnNewArticleModal" onclick="openArticleModal()" class="admin-editor-only bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors shadow-sm flex items-center gap-2" style="display: none;">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> 
                                         NUEVO EQUIPO
                                     </button>
@@ -666,6 +680,7 @@
             const adminOnlyElements = document.querySelectorAll('.admin-only');
             const sectionMassCatalog = document.getElementById('sectionMassCatalog');
             const btnNewArticleModal = document.getElementById('btnNewArticleModal');
+            const btnMovementsModal = document.getElementById('btnMovementsModal');
             const btnManageLocationsModal = document.getElementById('btnManageLocationsModal');
 
             if (userData.rol === 'admin') {
@@ -673,25 +688,28 @@
                 adminOnlyElements.forEach(el => el.style.display = '');
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'flex';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'flex';
+                if(btnMovementsModal) btnMovementsModal.style.display = 'flex';
                 if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'flex';
             } else if (userData.rol === 'editor') {
                 adminEditorElements.forEach(el => el.style.display = '');
                 adminOnlyElements.forEach(el => el.style.display = 'none'); 
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'none';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'flex';
+                if(btnMovementsModal) btnMovementsModal.style.display = 'flex';
                 if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'none';
             } else {
                 adminEditorElements.forEach(el => el.style.display = 'none');
                 adminOnlyElements.forEach(el => el.style.display = 'none');
                 if(sectionMassCatalog) sectionMassCatalog.style.display = 'none';
                 if(btnNewArticleModal) btnNewArticleModal.style.display = 'none';
+                if(btnMovementsModal) btnMovementsModal.style.display = 'none';
                 if(btnManageLocationsModal) btnManageLocationsModal.style.display = 'none';
             }
             
             trackOnlineStatus(); loadLocations(); loadArticles(); loadMovements(); 
             if (userData.rol === 'admin') loadUsersList();
             
-            window.switchTab('dashboard');
+            window.switchTab('catalog');
         }
 
         function trackOnlineStatus() {
@@ -806,6 +824,19 @@
         }
 
         // --- 6. MOVIMIENTOS Y LÓGICA DE STOCKS ---
+        window.openMovementModal = function() {
+            if (currentUserRole !== 'admin' && currentUserRole !== 'editor') return;
+            document.getElementById('movementForm').reset();
+            updateMovementNameSelect();
+            document.getElementById('movementModal').style.display = 'flex';
+        }
+
+        window.closeMovementModal = function() {
+            document.getElementById('movementModal').style.display = 'none';
+            document.getElementById('movementForm').reset();
+            updateMovementNameSelect();
+        }
+
         function updateMovementNameSelect() {
             const nameSelect = document.getElementById('movementNameSelect');
             const modelSelect = document.getElementById('movementModelSelect');
