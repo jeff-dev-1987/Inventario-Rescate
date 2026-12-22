@@ -849,7 +849,12 @@
             
             if (type) {
                 const uniqueNames = [...new Set(articles.map(a => a.name || 'Sin nombre'))].sort((a, b) => String(a).localeCompare(String(b)));
-                uniqueNames.forEach(name => nameSelect.innerHTML += `<option value="${name}">${name}</option>`);
+                uniqueNames.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    nameSelect.appendChild(opt);
+                });
             }
         }
 
@@ -863,10 +868,14 @@
 
             if (name) {
                 modelSelect.disabled = false;
-                const matched = articles.filter(a => a.name === name);
+                const matched = articles.filter(a => (a.name || 'Sin nombre') === name);
                 matched.forEach(a => {
                     const text = a.model ? a.model : 'Sin modelo específico';
-                    modelSelect.innerHTML += `<option value="${a.id}">${text} (Stock actual: ${a.stock || 0})</option>`;
+                    const loc = a.location ? ` [${a.location}]` : '';
+                    const opt = document.createElement('option');
+                    opt.value = a.id;
+                    opt.textContent = `${text}${loc} (Stock actual: ${a.stock || 0})`;
+                    modelSelect.appendChild(opt);
                 });
             } else { modelSelect.disabled = true; }
         }
